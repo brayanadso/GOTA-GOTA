@@ -1,0 +1,117 @@
+{% extends 'base.html' %}
+{% block page_title %}GOTAGOTA{% endblock %}
+{% block nav_home_icon %}text-blue-900{% endblock %}
+{% block nav_home_text %}text-blue-900 font-semibold{% endblock %}
+
+{% block nav_actions %}
+<a href="{% url 'prestamos:crear' %}" class="bg-white text-blue-900 text-xs font-bold px-3 py-1.5 rounded-full">
+    + Préstamo
+</a>
+{% endblock %}
+
+{% block content %}
+<!-- STATS -->
+<div class="grid grid-cols-2 gap-3 mb-4">
+    <div class="bg-blue-900 rounded-2xl p-4 text-white col-span-2">
+        <p class="text-blue-200 text-xs mb-1">Total por cobrar</p>
+        <p class="text-3xl font-black">${{ stats.total_pendiente|floatformat:0 }}</p>
+        <p class="text-blue-200 text-xs mt-1">{{ stats.prestamos_activos }} préstamo{{ stats.prestamos_activos|pluralize }} activo{{ stats.prestamos_activos|pluralize }}</p>
+    </div>
+    <div class="bg-white rounded-2xl p-4 shadow-sm">
+        <p class="text-gray-400 text-xs mb-1">Clientes</p>
+        <p class="text-2xl font-bold text-gray-800">{{ stats.clientes_activos }}</p>
+    </div>
+    <div class="bg-green-50 rounded-2xl p-4">
+        <p class="text-green-600 text-xs mb-1">Cobrado hoy</p>
+        <p class="text-2xl font-bold text-green-700">${{ stats.pagos_hoy|floatformat:0 }}</p>
+    </div>
+</div>
+
+<!-- CUOTAS VENCIDAS -->
+{% if cuotas_vencidas %}
+<div class="mb-4">
+    <div class="flex items-center gap-2 mb-2 px-1">
+        <div class="w-2 h-2 bg-red-500 rounded-full"></div>
+        <h3 class="font-bold text-gray-800 text-sm">Cuotas Vencidas ({{ cuotas_vencidas|length }})</h3>
+    </div>
+    <div class="bg-white rounded-2xl shadow-sm overflow-hidden">
+        {% for cuota in cuotas_vencidas %}
+        <a href="{% url 'prestamos:detalle' cuota.prestamo.pk %}" class="flex items-center px-4 py-3 {% if not forloop.last %}border-b border-gray-50{% endif %} active:bg-gray-50">
+            <div class="w-10 h-10 rounded-xl bg-red-100 flex items-center justify-center mr-3 shrink-0">
+                <svg class="w-5 h-5 text-red-500" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/>
+                </svg>
+            </div>
+            <div class="flex-1 min-w-0">
+                <p class="text-sm font-semibold text-gray-800 truncate">{{ cuota.prestamo.cliente.nombre_completo }}</p>
+                <p class="text-xs text-gray-400">Cuota {{ cuota.numero }} · Venció: {{ cuota.fecha_vencimiento|date:"d/m/Y" }}</p>
+            </div>
+            <p class="font-bold text-red-500 text-sm shrink-0 ml-2">${{ cuota.monto|floatformat:0 }}</p>
+        </a>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
+<!-- PAGOS DE HOY -->
+<div class="mb-4">
+    <div class="flex items-center gap-2 mb-2 px-1">
+        <div class="w-2 h-2 bg-green-500 rounded-full"></div>
+        <h3 class="font-bold text-gray-800 text-sm">Pagos de Hoy</h3>
+    </div>
+    {% if pagos_hoy %}
+    <div class="bg-white rounded-2xl shadow-sm overflow-hidden">
+        {% for pago in pagos_hoy %}
+        <div class="flex items-center px-4 py-3 {% if not forloop.last %}border-b border-gray-50{% endif %}">
+            <div class="w-10 h-10 rounded-xl bg-green-100 flex items-center justify-center mr-3 shrink-0">
+                <svg class="w-5 h-5 text-green-600" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/>
+                </svg>
+            </div>
+            <div class="flex-1 min-w-0">
+                <p class="text-sm font-semibold text-gray-800 truncate">{{ pago.prestamo.cliente.nombre_completo }}</p>
+                <p class="text-xs text-gray-400">{{ pago.get_metodo_pago_display }}</p>
+            </div>
+            <p class="font-bold text-green-600 text-sm shrink-0 ml-2">${{ pago.monto|floatformat:0 }}</p>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="bg-white rounded-2xl p-6 text-center text-gray-400 shadow-sm">
+        <p class="text-sm">Sin pagos registrados hoy</p>
+    </div>
+    {% endif %}
+</div>
+
+<!-- PRÓXIMAS CUOTAS -->
+{% if proximas_cuotas %}
+<div class="mb-4">
+    <div class="flex items-center gap-2 mb-2 px-1">
+        <div class="w-2 h-2 bg-yellow-400 rounded-full"></div>
+        <h3 class="font-bold text-gray-800 text-sm">Vencen Pronto</h3>
+    </div>
+    <div class="bg-white rounded-2xl shadow-sm overflow-hidden">
+        {% for cuota in proximas_cuotas %}
+        <a href="{% url 'prestamos:detalle' cuota.prestamo.pk %}" class="flex items-center px-4 py-3 {% if not forloop.last %}border-b border-gray-50{% endif %}">
+            <div class="w-10 h-10 rounded-xl bg-yellow-100 flex items-center justify-center mr-3 shrink-0 text-sm font-bold text-yellow-700">
+                {{ cuota.numero }}
+            </div>
+            <div class="flex-1 min-w-0">
+                <p class="text-sm font-semibold text-gray-800 truncate">{{ cuota.prestamo.cliente.nombre_completo }}</p>
+                <p class="text-xs text-gray-400">Vence: {{ cuota.fecha_vencimiento|date:"d/m/Y" }}</p>
+            </div>
+            <p class="font-bold text-yellow-600 text-sm shrink-0 ml-2">${{ cuota.monto|floatformat:0 }}</p>
+        </a>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
+<!-- FAB -->
+<a href="{% url 'prestamos:crear' %}"
+   class="fixed bottom-20 right-4 w-14 h-14 bg-blue-900 rounded-full shadow-xl flex items-center justify-center text-white z-40">
+    <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+    </svg>
+</a>
+{% endblock %}

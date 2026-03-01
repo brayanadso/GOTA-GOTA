@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+{% block page_title %}Reportes{% endblock %}
+{% block nav_reportes_icon %}text-blue-900{% endblock %}
+{% block nav_reportes_text %}text-blue-900 font-semibold{% endblock %}
+
+{% block content %}
+<!-- TOTALES -->
+<div class="grid grid-cols-2 gap-3 mb-4">
+    <div class="bg-blue-900 rounded-2xl p-4 text-white">
+        <p class="text-blue-200 text-xs mb-1">Capital total</p>
+        <p class="text-xl font-bold">${{ totales.capital|floatformat:0 }}</p>
+    </div>
+    <div class="bg-slate-700 rounded-2xl p-4 text-white">
+        <p class="text-slate-300 text-xs mb-1">Total con interés</p>
+        <p class="text-xl font-bold">${{ totales.total|floatformat:0 }}</p>
+    </div>
+</div>
+
+<!-- FILTROS -->
+<div class="flex gap-2 mb-4 overflow-x-auto pb-1">
+    <a href="?" class="shrink-0 px-4 py-1.5 rounded-full text-sm font-semibold {% if not estado_sel %}bg-blue-900 text-white{% else %}bg-white text-gray-500{% endif %}">Todos</a>
+    <a href="?estado=activo" class="shrink-0 px-4 py-1.5 rounded-full text-sm font-semibold {% if estado_sel == 'activo' %}bg-blue-900 text-white{% else %}bg-white text-gray-500{% endif %}">Activos</a>
+    <a href="?estado=pagado" class="shrink-0 px-4 py-1.5 rounded-full text-sm font-semibold {% if estado_sel == 'pagado' %}bg-blue-900 text-white{% else %}bg-white text-gray-500{% endif %}">Pagados</a>
+    <a href="?estado=vencido" class="shrink-0 px-4 py-1.5 rounded-full text-sm font-semibold {% if estado_sel == 'vencido' %}bg-blue-900 text-white{% else %}bg-white text-gray-500{% endif %}">Vencidos</a>
+</div>
+
+<!-- LISTA -->
+{% if prestamos %}
+<div class="bg-white rounded-2xl shadow-sm overflow-hidden">
+    {% for p in prestamos %}
+    <a href="{% url 'prestamos:detalle' p.pk %}" class="flex items-center px-4 py-3 {% if not forloop.last %}border-b border-gray-50{% endif %}">
+        <div class="flex-1 min-w-0">
+            <p class="text-sm font-semibold text-gray-800 truncate">{{ p.cliente.nombre_completo }}</p>
+            <p class="text-xs text-gray-400">{{ p.fecha_inicio|date:"d/m/Y" }} · {{ p.get_frecuencia_pago_display }}</p>
+        </div>
+        <div class="text-right ml-2 shrink-0">
+            <p class="text-sm font-bold text-gray-800">${{ p.monto_total|floatformat:0 }}</p>
+            <span class="text-xs font-semibold px-2 py-0.5 rounded-full
+                {% if p.estado == 'activo' %}bg-blue-100 text-blue-700
+                {% elif p.estado == 'pagado' %}bg-green-100 text-green-700
+                {% else %}bg-red-100 text-red-700{% endif %}">
+                {{ p.get_estado_display }}
+            </span>
+        </div>
+    </a>
+    {% endfor %}
+</div>
+{% else %}
+<div class="text-center py-12 text-gray-400">
+    <p>No hay préstamos</p>
+</div>
+{% endif %}
+{% endblock %}

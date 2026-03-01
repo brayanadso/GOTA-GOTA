@@ -1,0 +1,98 @@
+{% extends 'base.html' %}
+{% block page_title %}{{ titulo }}{% endblock %}
+{% block nav_clientes_icon %}text-blue-900{% endblock %}
+{% block nav_clientes_text %}text-blue-900 font-semibold{% endblock %}
+
+{% block back_button %}
+<a href="{% url 'clientes:lista' %}" class="text-white mr-1">
+    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+    </svg>
+</a>
+{% endblock %}
+
+{% block content %}
+<div class="bg-white rounded-3xl shadow-sm p-5">
+    <form method="post" enctype="multipart/form-data" novalidate>
+        {% csrf_token %}
+
+        <!-- FOTO -->
+        <div class="text-center mb-6">
+            <div id="foto-preview-wrap" class="w-24 h-24 rounded-full bg-blue-50 mx-auto flex items-center justify-center mb-3 overflow-hidden border-4 border-blue-100">
+                {% if form.instance.foto %}
+                    <img id="foto-img" src="{{ form.instance.foto.url }}" class="w-full h-full object-cover">
+                {% else %}
+                    <svg id="foto-icon" class="w-10 h-10 text-blue-300" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/>
+                    </svg>
+                {% endif %}
+            </div>
+            <label for="id_foto" class="text-sm text-blue-700 font-semibold bg-blue-50 px-4 py-2 rounded-full cursor-pointer">
+                📷 {% if form.instance.foto %}Cambiar foto{% else %}Agregar foto{% endif %}
+            </label>
+            <div class="hidden">{{ form.foto }}</div>
+        </div>
+
+        <!-- NOMBRE Y APELLIDO -->
+        <div class="grid grid-cols-2 gap-3 mb-4">
+            <div>
+                <label class="block text-xs font-semibold text-gray-600 mb-1">Nombre *</label>
+                {{ form.nombre }}
+                {% if form.nombre.errors %}<p class="text-red-500 text-xs mt-1">{{ form.nombre.errors.0 }}</p>{% endif %}
+            </div>
+            <div>
+                <label class="block text-xs font-semibold text-gray-600 mb-1">Apellido *</label>
+                {{ form.apellido }}
+                {% if form.apellido.errors %}<p class="text-red-500 text-xs mt-1">{{ form.apellido.errors.0 }}</p>{% endif %}
+            </div>
+        </div>
+
+        <!-- CÉDULA -->
+        <div class="mb-4">
+            <label class="block text-xs font-semibold text-gray-600 mb-1">Cédula *</label>
+            {{ form.cedula }}
+            {% if form.cedula.errors %}<p class="text-red-500 text-xs mt-1">{{ form.cedula.errors.0 }}</p>{% endif %}
+        </div>
+
+        <!-- TELÉFONO -->
+        <div class="mb-4">
+            <label class="block text-xs font-semibold text-gray-600 mb-1">Teléfono *</label>
+            {{ form.telefono }}
+            {% if form.telefono.errors %}<p class="text-red-500 text-xs mt-1">{{ form.telefono.errors.0 }}</p>{% endif %}
+        </div>
+
+        <!-- EMAIL -->
+        <div class="mb-4">
+            <label class="block text-xs font-semibold text-gray-600 mb-1">Email <span class="text-gray-400">(opcional)</span></label>
+            {{ form.email }}
+        </div>
+
+        <!-- DIRECCIÓN -->
+        <div class="mb-6">
+            <label class="block text-xs font-semibold text-gray-600 mb-1">Dirección <span class="text-gray-400">(opcional)</span></label>
+            {{ form.direccion }}
+        </div>
+
+        <!-- BOTONES -->
+        <button type="submit" class="w-full bg-blue-900 text-white font-bold py-3.5 rounded-2xl mb-3">
+            {% if form.instance.pk %}Guardar Cambios{% else %}Registrar Cliente{% endif %}
+        </button>
+        <a href="{% url 'clientes:lista' %}" class="block text-center text-gray-500 py-2 text-sm">Cancelar</a>
+    </form>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.getElementById('id_foto').addEventListener('change', function(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(ev) {
+        const wrap = document.getElementById('foto-preview-wrap');
+        wrap.innerHTML = '<img src="' + ev.target.result + '" class="w-full h-full object-cover">';
+    };
+    reader.readAsDataURL(file);
+});
+</script>
+{% endblock %}

@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+    <meta name="theme-color" content="#1e3a8a">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <title>{% block title %}GOTAGOTA{% endblock %}</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    {% block extra_css %}{% endblock %}
+</head>
+<body class="bg-slate-100 font-sans" style="padding-bottom:72px">
+
+<!-- NAVBAR SUPERIOR -->
+<header class="bg-blue-900 text-white px-4 py-3 flex items-center justify-between sticky top-0 z-50 shadow-lg">
+    <div class="flex items-center gap-2">
+        {% block back_button %}{% endblock %}
+        <span class="font-bold text-lg tracking-wide">{% block page_title %}GOTAGOTA{% endblock %}</span>
+    </div>
+    <div class="flex items-center gap-3">
+        {% block nav_actions %}{% endblock %}
+        <a href="{% url 'logout' %}" class="flex items-center justify-center w-8 h-8 rounded-full bg-blue-700">
+            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/>
+            </svg>
+        </a>
+    </div>
+</header>
+
+<!-- MENSAJES FLASH -->
+<div class="px-4 mt-2">
+    {% for msg in messages %}
+    <div class="flex items-center gap-2 p-3 rounded-xl mb-2 text-sm font-medium
+        {% if msg.tags == 'success' %}bg-green-100 text-green-800
+        {% elif msg.tags == 'error' or msg.tags == 'danger' %}bg-red-100 text-red-800
+        {% elif msg.tags == 'warning' %}bg-yellow-100 text-yellow-800
+        {% else %}bg-blue-100 text-blue-800{% endif %}">
+        <span class="flex-1">{{ msg }}</span>
+        <button onclick="this.parentElement.remove()">✕</button>
+    </div>
+    {% endfor %}
+</div>
+
+<!-- CONTENIDO PRINCIPAL -->
+<main class="px-4 pt-2 pb-4">
+    {% block content %}{% endblock %}
+</main>
+
+<!-- NAVBAR INFERIOR -->
+<nav class="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 flex z-50 shadow-lg">
+
+    <a href="{% url 'clientes:lista' %}" class="flex-1 flex flex-col items-center py-2 gap-0.5 {% block nav_home %}{% endblock %}">
+        <svg class="w-6 h-6 {% block nav_home_icon %}text-gray-400{% endblock %}" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/>
+        </svg>
+        <span class="text-xs {% block nav_home_text %}text-gray-400{% endblock %}">Inicio</span>
+    </a>
+
+    <a href="{% url 'clientes:lista' %}" class="flex-1 flex flex-col items-center py-2 gap-0.5">
+        <svg class="w-6 h-6 {% block nav_clientes_icon %}text-gray-400{% endblock %}" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/>
+        </svg>
+        <span class="text-xs {% block nav_clientes_text %}text-gray-400{% endblock %}">Clientes</span>
+    </a>
+
+    <a href="#" class="flex-1 flex flex-col items-center py-2 gap-0.5">
+        <svg class="w-6 h-6 {% block nav_prestamos_icon %}text-gray-400{% endblock %}" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M11.8 10.9c-2.27-.59-3-1.2-3-2.15 0-1.09 1.01-1.85 2.7-1.85 1.78 0 2.44.85 2.5 2.1h2.21c-.07-1.72-1.12-3.3-3.21-3.81V3h-3v2.16c-1.94.42-3.5 1.68-3.5 3.61 0 2.31 1.91 3.46 4.7 4.13 2.5.6 3 1.48 3 2.41 0 .69-.49 1.79-2.7 1.79-2.06 0-2.87-.92-2.98-2.1h-2.2c.12 2.19 1.76 3.42 3.68 3.83V21h3v-2.15c1.95-.37 3.5-1.5 3.5-3.55 0-2.84-2.43-3.81-4.7-4.4z"/>
+        </svg>
+        <span class="text-xs {% block nav_prestamos_text %}text-gray-400{% endblock %}">Préstamos</span>
+    </a>
+
+    <a href="#" class="flex-1 flex flex-col items-center py-2 gap-0.5">
+        <svg class="w-6 h-6 {% block nav_reportes_icon %}text-gray-400{% endblock %}" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/>
+        </svg>
+        <span class="text-xs {% block nav_reportes_text %}text-gray-400{% endblock %}">Reportes</span>
+    </a>
+
+</nav>
+
+{% block extra_js %}{% endblock %}
+</body>
+</html>

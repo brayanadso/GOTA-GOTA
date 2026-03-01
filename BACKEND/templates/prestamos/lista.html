@@ -1,0 +1,103 @@
+{% extends 'base.html' %}
+{% block page_title %}Préstamos{% endblock %}
+{% block nav_prestamos_icon %}text-blue-900{% endblock %}
+{% block nav_prestamos_text %}text-blue-900 font-semibold{% endblock %}
+
+{% block nav_actions %}
+<a href="{% url 'prestamos:crear' %}" class="text-white">
+    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+    </svg>
+</a>
+{% endblock %}
+
+{% block content %}
+<!-- FILTROS -->
+<div class="flex gap-2 mb-4 overflow-x-auto pb-1">
+    {% for val, label in prestamos.model.ESTADO %}
+    <a href="?estado={{ val }}"
+       class="shrink-0 px-4 py-1.5 rounded-full text-sm font-semibold
+       {% if estado_sel == val %}bg-blue-900 text-white{% else %}bg-white text-gray-500{% %}">
+        {{ label }}
+    </a>
+    {% endfor %}
+    <a href="?"
+       class="shrink-0 px-4 py-1.5 rounded-full text-sm font-semibold {% if not estado_sel %}bg-blue-900 text-white{% else %}bg-white text-gray-500{% endif %}">
+        Todos
+    </a>
+</div>
+
+<!-- BÚSQUEDA -->
+<form method="get" class="mb-4">
+    <input type="hidden" name="estado" value="{{ estado_sel }}">
+    <div class="flex items-center bg-white rounded-2xl shadow-sm px-4 py-2 gap-2">
+        <svg class="w-5 h-5 text-gray-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+        </svg>
+        <input type="search" name="q" value="{{ buscar }}"
+               class="flex-1 outline-none text-gray-700 text-sm bg-transparent"
+               placeholder="Buscar cliente...">
+    </div>
+</form>
+
+<!-- LISTA -->
+{% if prestamos %}
+    {% for p in prestamos %}
+    <a href="{% url 'prestamos:detalle' p.pk %}" class="block mb-3">
+        <div class="bg-white rounded-2xl shadow-sm p-4">
+            <div class="flex items-center justify-between mb-2">
+                <div class="flex items-center gap-2">
+                    <div class="w-10 h-10 rounded-xl bg-blue-900 flex items-center justify-center text-white font-bold text-sm shrink-0">
+                        {{ p.cliente.nombre|first|upper }}{{ p.cliente.apellido|first|upper }}
+                    </div>
+                    <div>
+                        <p class="font-semibold text-gray-800 text-sm">{{ p.cliente.nombre_completo }}</p>
+                        <p class="text-xs text-gray-400">{{ p.get_frecuencia_pago_display }} · {{ p.num_cuotas }} cuotas</p>
+                    </div>
+                </div>
+                <span class="text-xs font-semibold px-2 py-1 rounded-full
+                    {% if p.estado == 'activo' %}bg-blue-100 text-blue-800
+                    {% elif p.estado == 'pagado' %}bg-green-100 text-green-800
+                    {% elif p.estado == 'vencido' %}bg-red-100 text-red-800
+                    {% else %}bg-gray-100 text-gray-600{% endif %}">
+                    {{ p.get_estado_display }}
+                </span>
+            </div>
+            <!-- Montos -->
+            <div class="flex justify-between text-sm mb-2">
+                <span class="text-gray-400">Capital: <span class="font-semibold text-gray-700">${{ p.monto_capital|floatformat:0 }}</span></span>
+                <span class="text-gray-400">Total: <span class="font-semibold text-gray-700">${{ p.monto_total|floatformat:0 }}</span></span>
+            </div>
+            <!-- Barra de progreso -->
+            {% if p.estado == 'activo' %}
+            <div class="w-full bg-gray-100 rounded-full h-1.5">
+                <div class="bg-blue-600 h-1.5 rounded-full" style="width:{{ p.porcentaje_pagado }}%"></div>
+            </div>
+            <div class="flex justify-between text-xs text-gray-400 mt-1">
+                <span>{{ p.cuotas_pagadas }}/{{ p.num_cuotas }} cuotas</span>
+                <span class="text-red-500 font-semibold">Pendiente: ${{ p.saldo_pendiente|floatformat:0 }}</span>
+            </div>
+            {% endif %}
+        </div>
+    </a>
+    {% endfor %}
+{% else %}
+    <div class="text-center py-16 text-gray-400">
+        <svg class="w-16 h-16 mx-auto mb-4 text-gray-200" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M11.8 10.9c-2.27-.59-3-1.2-3-2.15 0-1.09 1.01-1.85 2.7-1.85 1.78 0 2.44.85 2.5 2.1h2.21c-.07-1.72-1.12-3.3-3.21-3.81V3h-3v2.16c-1.94.42-3.5 1.68-3.5 3.61 0 2.31 1.91 3.46 4.7 4.13 2.5.6 3 1.48 3 2.41 0 .69-.49 1.79-2.7 1.79-2.06 0-2.87-.92-2.98-2.1h-2.2c.12 2.19 1.76 3.42 3.68 3.83V21h3v-2.15c1.95-.37 3.5-1.5 3.5-3.55 0-2.84-2.43-3.81-4.7-4.4z"/>
+        </svg>
+        <p class="font-semibold text-gray-500 mb-3">No hay préstamos</p>
+        <a href="{% url 'prestamos:crear' %}" class="bg-blue-900 text-white px-6 py-2 rounded-full text-sm font-semibold">
+            Crear préstamo
+        </a>
+    </div>
+{% endif %}
+
+<!-- FAB -->
+<a href="{% url 'prestamos:crear' %}"
+   class="fixed bottom-20 right-4 w-14 h-14 bg-blue-900 rounded-full shadow-xl flex items-center justify-center text-white z-40">
+    <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+    </svg>
+</a>
+{% endblock %}

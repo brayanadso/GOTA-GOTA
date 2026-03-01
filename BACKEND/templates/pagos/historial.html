@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+{% block page_title %}Historial de Pagos{% endblock %}
+
+{% block back_button %}
+<a href="{% url 'prestamos:detalle' prestamo.pk %}" class="text-white mr-1">
+    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+    </svg>
+</a>
+{% endblock %}
+
+{% block content %}
+<div class="bg-blue-900 rounded-2xl p-4 mb-4 text-white">
+    <p class="font-bold">{{ prestamo.cliente.nombre_completo }}</p>
+    <p class="text-blue-200 text-sm">Préstamo #{{ prestamo.pk }}</p>
+</div>
+
+{% if pagos %}
+<div class="bg-white rounded-2xl shadow-sm overflow-hidden">
+    {% for pago in pagos %}
+    <div class="flex items-center px-4 py-3 {% if not forloop.last %}border-b border-gray-50{% endif %}">
+        <div class="w-10 h-10 rounded-xl bg-green-100 flex items-center justify-center mr-3 shrink-0">
+            <svg class="w-5 h-5 text-green-600" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/>
+            </svg>
+        </div>
+        <div class="flex-1">
+            <p class="text-sm font-semibold text-gray-800">{{ pago.fecha_pago|date:"d/m/Y" }}</p>
+            <p class="text-xs text-gray-400">{{ pago.get_metodo_pago_display }} · {{ pago.registrado_por }}</p>
+        </div>
+        <p class="font-bold text-green-600">${{ pago.monto|floatformat:0 }}</p>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="text-center py-12 text-gray-400">
+    <p>No hay pagos registrados</p>
+</div>
+{% endif %}
+{% endblock %}
