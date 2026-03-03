@@ -3,6 +3,7 @@ from django.contrib.auth.models import User
 from prestamos.models import Prestamo, Cuota
 
 
+
 class Pago(models.Model):
     ESTADO = [('confirmado', 'Confirmado'), ('anulado', 'Anulado')]
     METODO = [

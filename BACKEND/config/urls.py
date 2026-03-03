@@ -12,4 +12,5 @@ urlpatterns = [
     path('clientes/', include('clientes.urls',  namespace='clientes')),
     path('prestamos/',include('prestamos.urls', namespace='prestamos')),
     path('pagos/',    include('pagos.urls',     namespace='pagos')),
+    
 ] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

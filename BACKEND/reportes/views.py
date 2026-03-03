@@ -57,3 +57,8 @@ def reporte_prestamos(request):
     return render(request, 'reportes/prestamos.html', {
         'prestamos': prestamos, 'totales': totales, 'estado_sel': estado
     })
+
+
+@login_required
+def calculadora(request):
+    return render(request, 'calculadora/calculadora.html')

@@ -17,20 +17,14 @@ def lista_clientes(request):
             Q(cedula__icontains=buscar) |
             Q(telefono__icontains=buscar)
         )
-    return render(request, 'clientes/lista.html', {
-        'clientes': clientes,
-        'buscar': buscar
-    })
+    return render(request, 'clientes/lista.html', {'clientes': clientes, 'buscar': buscar})
 
 
 @login_required
 def detalle_cliente(request, pk):
     cliente = get_object_or_404(Cliente, pk=pk)
     prestamos = cliente.prestamos.order_by('-creado_en')
-    return render(request, 'clientes/detalle.html', {
-        'cliente': cliente,
-        'prestamos': prestamos
-    })
+    return render(request, 'clientes/detalle.html', {'cliente': cliente, 'prestamos': prestamos})
 
 
 @login_required
@@ -53,8 +47,19 @@ def editar_cliente(request, pk):
         form = ClienteForm(request.POST, request.FILES, instance=cliente)
         if form.is_valid():
             form.save()
-            messages.success(request, 'Cliente actualizado.')
+            messages.success(request, 'Datos actualizados correctamente.')
             return redirect('clientes:detalle', pk=cliente.pk)
     else:
         form = ClienteForm(instance=cliente)
     return render(request, 'clientes/form.html', {'form': form, 'titulo': 'Editar Cliente'})
+
+
+@login_required
+def eliminar_cliente(request, pk):
+    cliente = get_object_or_404(Cliente, pk=pk)
+    if request.method == 'POST':
+        nombre = cliente.nombre_completo
+        cliente.delete()
+        messages.success(request, f'Cliente {nombre} eliminado.')
+        return redirect('clientes:lista')
+    return redirect('clientes:detalle', pk=pk)
